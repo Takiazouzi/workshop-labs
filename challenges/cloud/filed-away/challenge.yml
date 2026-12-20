@@ -1,0 +1,27 @@
+name: "Filed Away"
+author: "maverick23bits"
+attribution: "maverick23bits"
+category: cloud
+description: |-
+  A public report was published with the wrong file. The cover page is
+  uninteresting, but the object's metadata is the only part worth reading.
+
+  Use the S3 endpoint from the challenge page. Anonymous access is enough;
+  `aws s3api head-object` shows object metadata.
+
+  **author**: maverick23bits
+value: 500
+type: dynamic
+extra:
+  initial: 500
+  decay: 10
+  minimum: 100
+connection_info: http://localhost:28379
+flags:
+  - "Securinets{m3t4d4t4_c4rr13s_th3_fl4g}"
+tags:
+  - cloud
+  - s3
+  - easy
+state: visible
+version: "0.1"

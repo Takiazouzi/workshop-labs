@@ -1,0 +1,81 @@
+services:
+  gateway:
+    build:
+      context: ./challenge/gateway
+      dockerfile: Dockerfile
+    image: cloud-role-call-gateway:latest
+    ports:
+      - "29662:8080"
+    networks:
+      - backend
+      - edge
+    depends_on:
+      - floci
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+      - /var/cache/nginx:size=16m,mode=1777
+      - /var/run:size=8m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    cpus: 0.1
+    mem_limit: 32m
+    memswap_limit: 32m
+    pids_limit: 32
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+  floci:
+    build:
+      context: ./challenge/floci
+      dockerfile: Dockerfile
+    image: cloud-role-call-floci:latest
+    environment:
+      FLAG: "${ROLE_CALL_FLAG:-Securinets{r0l3_c4ll_4cc3ss}}"
+      FLOCI_STORAGE_MODE: "memory"
+      FLOCI_HOSTNAME: "floci"
+      FLOCI_DEFAULT_ACCOUNT_ID: "000000000000"
+      FLOCI_SERVICES_UI_ENABLED: "false"
+      FLOCI_INIT_HOOKS_TIMEOUT_SECONDS: "120"
+      PYTHONDONTWRITEBYTECODE: "1"
+      FLOCI_SERVICES_S3_ENFORCE_AUTH: "true"
+      FLOCI_SERVICES_IAM_ENFORCEMENT_ENABLED: "true"
+      FLOCI_SERVICES_LAMBDA_ENABLED: "false"
+      FLOCI_SERVICES_RDS_ENABLED: "false"
+      FLOCI_SERVICES_ECS_ENABLED: "false"
+      FLOCI_SERVICES_EKS_ENABLED: "false"
+      FLOCI_SERVICES_ELASTICACHE_ENABLED: "false"
+      FLOCI_SERVICES_OPENSEARCH_ENABLED: "false"
+      FLOCI_SERVICES_MSK_ENABLED: "false"
+    networks:
+      - backend
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+      - /run:size=16m,mode=1777
+      - /app/data:size=16m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    cpus: 0.5
+    mem_limit: 160m
+    memswap_limit: 160m
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+networks:
+  backend:
+    internal: true
+  edge:

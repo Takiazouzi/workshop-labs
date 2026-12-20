@@ -1,0 +1,27 @@
+name: "Public Shelf"
+author: "maverick23bits"
+attribution: "maverick23bits"
+category: cloud
+description: |-
+  A storage bucket was left open to the internet. The crew moved one sealed
+  record into a second bucket before they left.
+
+  The challenge page gives you an S3-compatible endpoint. Use the AWS CLI or
+  any S3 client with `--no-sign-request` to explore it.
+
+  **author**: maverick23bits
+value: 500
+type: dynamic
+extra:
+  initial: 500
+  decay: 10
+  minimum: 100
+connection_info: http://localhost:23467
+flags:
+  - "Securinets{publ1c_sh3lf_1s_0p3n}"
+tags:
+  - cloud
+  - s3
+  - easy
+state: visible
+version: "0.1"

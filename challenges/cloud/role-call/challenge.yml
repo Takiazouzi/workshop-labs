@@ -1,0 +1,28 @@
+name: "Role Call"
+author: "maverick23bits"
+attribution: "maverick23bits"
+category: cloud
+description: |-
+  A contractor left a handoff note in a public bucket. It contains a
+  temporary AWS key that can look up one IAM role, and that role can open
+  the vault.
+
+  Use the S3/IAM endpoint from the challenge page with the AWS CLI.
+
+  **author**: maverick23bits
+value: 500
+type: dynamic
+extra:
+  initial: 500
+  decay: 10
+  minimum: 100
+connection_info: http://localhost:29662
+flags:
+  - "Securinets{r0l3_c4ll_4cc3ss}"
+tags:
+  - cloud
+  - s3
+  - iam
+  - easy
+state: visible
+version: "0.1"
