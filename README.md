@@ -1,88 +1,167 @@
-# CTF author starter kit
+# Workshop Labs — Cloud CTF with Floci
 
-Each challenge lives in `challenges/<category>/<slug>/`, following the top-level [CyberTEK 3.0 layout](https://github.com/Securinets-TEKUP/Cybertek-3.0).
+Hands-on cloud security challenges you can run entirely on your own machine. Each challenge uses [Floci](https://floci.io) as a local AWS emulator, so you do not need an AWS account or any real cloud credentials.
 
-## Set up
+## What you will practice
 
-From the repository root, use Python 3.10+ on Linux, macOS, or WSL.
+| Challenge | Slug | Local endpoint | Focus |
+| --- | --- | --- | --- |
+| Public Shelf | `public-shelf` | `http://localhost:23467` | Anonymous S3 access and public bucket policies |
+| Filed Away | `filed-away` | `http://localhost:28379` | S3 object metadata |
+| Role Call | `role-call` | `http://localhost:29662` | S3, IAM roles, and STS AssumeRole |
+
+Every challenge is self-contained: Docker Compose starts a Floci AWS emulator, seeds it with the challenge data, and exposes only the player-facing gateway.
+
+## Requirements
+
+Use Linux, macOS, or WSL with:
+
+- Git
+- Docker Engine with Docker Compose v2
+- Python 3.10+ (for the setup helper and validation scripts)
+- AWS CLI v2
+
+Check your tools:
 
 ```sh
+docker --version
+docker compose version
+python3 --version
+aws --version
+```
+
+Make sure Docker is running before starting the lab (`docker ps` should work without `sudo`). Internet access is needed the first time to pull the Floci and gateway container images.
+
+## Setup
+
+Clone the repository and install the Python helper dependency:
+
+```sh
+git clone https://github.com/Takiazouzi/workshop-labs.git
+cd workshop-labs
+
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-## Add a challenge
-
-Create a folder under the appropriate category in `challenges/` and add a `challenge.yml`. Use `dist/` for player downloads and `challenge/` for source files and author notes. List each download in `files` using a path relative to `challenge.yml`.
-
-For a Docker challenge, add a `compose.yml`, reserve a host port with `python challenge.py port`, and set `connection_info` to the address players will use.
-
-## Check and test
+From the repository root, verify the environment:
 
 ```sh
-python challenge.py check
-python challenge.py check challenges/cloud/public-shelf
-docker compose -f challenges/cloud/public-shelf/compose.yml config --quiet
-docker compose -f challenges/cloud/public-shelf/compose.yml up -d --build
+python3 challenge.py check
+python3 host.py list
 ```
 
-Open the address in `connection_info` for local testing, then stop the stack with `docker compose -f challenges/cloud/public-shelf/compose.yml down`.
+`host.py list` shows the available Compose challenges and their local endpoints.
 
-The offline checker reports YAML syntax and duplicate keys, invalid fields for standard and dynamic challenges, missing attachments, and published port collisions. After pulling or merging teammates’ changes, rerun `python challenge.py check` on the combined checkout.
+## Start the workshop
 
-## Host challenges locally
-
-Any challenge with a Compose stack can be hosted on your own machine. Use `host.py` from the repository root:
+Start all three cloud challenges:
 
 ```sh
-python3 host.py list
+python3 host.py up cloud
+```
+
+The script builds and starts each stack, waits for it to become ready, and prints the local endpoint:
+
+```text
+Starting public-shelf...
+  ready: http://localhost:23467
+Starting filed-away...
+  ready: http://localhost:28379
+Starting role-call...
+  ready: http://localhost:29662
+```
+
+The first run may take a little longer while container images are downloaded and Floci seeds the challenge data.
+
+### Run a single challenge
+
+```sh
 python3 host.py up public-shelf
 python3 host.py down public-shelf
 ```
 
-You can pass several slugs, a category, or `all`:
+You can also pass several slugs, a category, or `all`:
 
 ```sh
-python3 host.py up cloud
-python3 host.py down cloud
+python3 host.py up public-shelf filed-away
+python3 host.py down all
 ```
 
-The script builds and starts the stack, then prints the local address once the service is ready. It replaces `chal.securinets.com` with `localhost` in the displayed address. To run a single stack manually instead:
+### Run with Docker Compose directly
 
 ```sh
 docker compose -f challenges/cloud/public-shelf/compose.yml up -d --build
 docker compose -f challenges/cloud/public-shelf/compose.yml down
 ```
 
-### Cloud challenges with Floci
+## Player quick start
 
-The cloud challenges are self-contained: each stack builds a local Floci AWS emulator, seeds it, and exposes only the player-facing gateway.
-
-| Challenge | Local endpoint |
-| --- | --- |
-| Public Shelf | `http://localhost:23467` |
-| Filed Away | `http://localhost:28379` |
-| Role Call | `http://localhost:29662` |
-
-Start all three with `python3 host.py up cloud`. Each challenge uses its original flag by default; set `PUBLIC_SHELF_FLAG`, `FILED_AWAY_FLAG`, or `ROLE_CALL_FLAG` to override it when hosting:
+Before using the AWS CLI, clear any personal AWS credentials and set a region:
 
 ```sh
-PUBLIC_SHELF_FLAG='MyCTF{custom_flag}' \
-  docker compose -f challenges/cloud/public-shelf/compose.yml up -d --build
+unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_PROFILE
+export AWS_DEFAULT_REGION=us-east-1
 ```
 
-The `challenge.yml` files use `localhost` endpoints for local hosting. If you deploy a stack on a remote server, update its `connection_info` to the public address players will use.
-
-## Reserve a port for an existing challenge
+Each challenge page description explains whether anonymous access or temporary credentials are used. Always point the AWS CLI at the challenge endpoint with `--endpoint-url`, for example:
 
 ```sh
-python challenge.py port
+aws s3 ls --endpoint-url http://localhost:23467 --no-sign-request
 ```
 
-The allocator picks randomly from 20000–29999, leaving at least one port between each new allocation and any used or reserved port. It scans `compose.yml`, `compose.yaml`, `docker-compose.yml`, and `docker-compose.yaml` throughout the checkout, including short and long port syntax and ranges. Use literal published ports and inline services so the scan can resolve them.
+Do not use real AWS endpoints or your own AWS account for these challenges.
 
-The standalone command prints and reserves a port. Put it in Compose and update `connection_info`, then run `python challenge.py release-port <port>` with that number to remove the standalone reservation. You can also release an unused reservation.
+## Stop the lab
 
-The lock coordinates concurrent runs in the same checkout. Separate clones can still pick the same port, and host processes are outside the repository scan. If a merged checkout reports a collision, reserve a fresh port for one challenge and update both its Compose mapping and player connection address.
+```sh
+python3 host.py down cloud
+```
 
+This stops and removes the challenge containers and their local networks.
+
+## For workshop organizers
+
+### Use custom flags
+
+Each cloud challenge uses its original flag by default. Override the seeded flag before starting:
+
+```sh
+PUBLIC_SHELF_FLAG='Workshop{demo_shelf_flag}' python3 host.py up public-shelf
+FILED_AWAY_FLAG='Workshop{demo_metadata_flag}' python3 host.py up filed-away
+ROLE_CALL_FLAG='Workshop{demo_role_flag}' python3 host.py up role-call
+```
+
+### Validate challenge files
+
+```sh
+python3 challenge.py check
+```
+
+The checker reports YAML syntax errors, duplicate keys, invalid fields, missing attachments, and published port collisions.
+
+### Add a challenge
+
+Challenges live under `challenges/<category>/<slug>/`. A Docker-based challenge needs:
+
+```text
+challenges/cloud/<slug>/
+├── challenge.yml      # title, description, flag, connection_info, metadata
+├── compose.yml        # services, ports, networks
+└── challenge/         # gateway and Floci seed files
+```
+
+New challenges can follow the existing cloud stacks. If you change a published port, reserve a free host port and update both `compose.yml` and `connection_info` in `challenge.yml`:
+
+```sh
+python3 challenge.py port
+```
+
+### Troubleshooting
+
+- **Port already in use**: stop existing stacks with `python3 host.py down all`, then start again.
+- **First start is slow**: image pulls and Floci seeding can take some time; wait for the `ready:` line from `host.py`.
+- **AWS CLI uses your real credentials**: unset `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`, and `AWS_PROFILE`, then use `--no-sign-request` or the temporary credentials from the challenge.
+- **Floci did not become ready**: check Docker is running and inspect logs with `docker compose -f challenges/cloud/public-shelf/compose.yml logs`.
+- **Remote deployment**: `challenge.yml` uses `localhost` endpoints for local hosting. If you deploy a stack on a server, update `connection_info` to the public address players will use.
