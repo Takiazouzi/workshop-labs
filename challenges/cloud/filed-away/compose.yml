@@ -37,7 +37,7 @@ services:
       dockerfile: Dockerfile
     image: cloud-filed-away-floci:latest
     environment:
-      FLAG: "${FILED_AWAY_FLAG:-Securinets{m3t4d4t4_c4rr13s_th3_fl4g}}"
+      FLAG: "${FILED_AWAY_FLAG:-OSSEC{challenge2}}"
       FLOCI_STORAGE_MODE: "memory"
       FLOCI_HOSTNAME: "floci"
       FLOCI_DEFAULT_ACCOUNT_ID: "000000000000"

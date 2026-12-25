@@ -18,7 +18,7 @@ extra:
   minimum: 100
 connection_info: http://localhost:23467
 flags:
-  - "Securinets{publ1c_sh3lf_1s_0p3n}"
+  - "OSSEC{challenge1}"
 tags:
   - cloud
   - s3

@@ -37,7 +37,7 @@ services:
       dockerfile: Dockerfile
     image: cloud-role-call-floci:latest
     environment:
-      FLAG: "${ROLE_CALL_FLAG:-Securinets{r0l3_c4ll_4cc3ss}}"
+      FLAG: "${ROLE_CALL_FLAG:-OSSEC{challenge3}}"
       FLOCI_STORAGE_MODE: "memory"
       FLOCI_HOSTNAME: "floci"
       FLOCI_DEFAULT_ACCOUNT_ID: "000000000000"

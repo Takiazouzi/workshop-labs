@@ -37,7 +37,7 @@ services:
       dockerfile: Dockerfile
     image: cloud-public-shelf-floci:latest
     environment:
-      FLAG: "${PUBLIC_SHELF_FLAG:-Securinets{publ1c_sh3lf_1s_0p3n}}"
+      FLAG: "${PUBLIC_SHELF_FLAG:-OSSEC{challenge1}}"
       FLOCI_STORAGE_MODE: "memory"
       FLOCI_HOSTNAME: "floci"
       FLOCI_DEFAULT_ACCOUNT_ID: "000000000000"
